@@ -32,6 +32,7 @@ exports.sendOtp = async (req, res) => {
     await Otp.create({ email: userEmail, otp: otp });
     return res.status(200).json({ message: "OTP sent successfully, success: true" });
 }
+
 // Sign up
 exports.signUp = async (req, res) => {
     const { userFirstName, userLastName, userEmail, userPassword, userConfirmPassword, userImage, otp, userRole } = req.body;
@@ -114,5 +115,31 @@ exports.login = async (req, res) => {
 
 // Change password
 exports.changePassword = async (req, res) => {
-    
+    const { userEmail, oldPassword, newPassword, confirmNewPassword } = req.body;
+    if (!userEmail || !oldPassword || !newPassword || !confirmNewPassword) {
+        return res.status(400).json({ message: "All fields are required, success: false" });
+    }
+
+    if (newPassword !== confirmNewPassword) {
+        return res.status(400).json({ message: "New passwords do not match, success: false" });
+    }
+
+    const user = await User.findOne({ userEmail });
+    if (!user) {
+        return res.status(404).json({ message: "User not found, success: false" });
+    }
+
+    const isMatch = await bcrypt.compare(oldPassword, user.userPassword);
+    if (!isMatch) {
+        return res.status(400).json({ message: "Invalid old password, success: false" });
+    }
+ 
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    user.userPassword = hashedPassword;
+    await user.save();
+
+    // send mail to user about password change
+    await sendMail(userEmail, "Password Changed", "Your password has been changed successfully. If you did not initiate this change, please contact support immediately.");
+
+    res.status(200).json({ message: "Password changed successfully, success: true" });
 }
