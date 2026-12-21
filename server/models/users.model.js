@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-export const UserRoles = Object.freeze({
+const UserRoles = Object.freeze({
     ADMIN: 'admin',
     STUDENT: 'student',
     INSTRUCTOR: 'instructor'
@@ -47,11 +47,19 @@ const userSchema = new mongoose.Schema({
     userCourseProgress: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: "CourseProgress"
-    }]
+    }],
+    token: {
+        type: String,
+        default: null
+    },
+    resetPasswordExpires:{
+        type: Date,
+        default: null
+    }
 }, {
     timestamps: true
 })
 
-
 const User = mongoose.model('User', userSchema);
+User.UserRoles = UserRoles;
 module.exports = User;

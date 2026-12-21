@@ -1,7 +1,7 @@
 const nodemailer = require("nodemailer");
 
 
-export const mailSender = async (email, title, body)=>{
+const mailSender = async (email, title, body) => {
     try {
         const transporter = nodemailer.createTransport({
             service: process.env.EMAIL_SERVICE,
@@ -22,3 +22,6 @@ export const mailSender = async (email, title, body)=>{
         console.error("Error occurred while sending email:", error);
     }
 }
+
+mailSender.mailSender = mailSender;
+module.exports = mailSender;
