@@ -66,9 +66,35 @@ exports.getAllCourses = async (req, res) => {
 
 
 // Get course by ID
+exports.getCourseById = async (req, res) => {
+    const { id } = req.params;
+    if (!id) {
+        return res.status(400).json({ message: "Please provide course ID", success: false });
+    }
+
+    const course = await Course.findById(id);
+    if (!course) {
+        return res.status(404).json({ message: "Course not found", success: false });
+    }
+    return res.status(200).json({ message: "Course fetched successfully", success: true, data: course });
+}
 
 
 // Update course by ID
 
 
 // Delete course by ID
+
+exports.deleteCourseById = async (req, res) => {
+    const { id } = req.params;
+    if (!id) {
+        return res.status(400).json({ message: "Please provide course ID", success: false });
+    }
+
+    const course = await Course.findById(id);
+    if (!course) {
+        return res.status(404).json({ message: "Course not found", success: false });
+    }
+    await Course.findByIdAndDelete(id);
+    return res.status(200).json({ message: "Course deleted successfully", success: true });
+}
